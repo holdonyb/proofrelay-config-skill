@@ -4,6 +4,8 @@
 
 本仓库开源的是用户接入技能。网站的部署、研究数据和用户凭据不包含在本仓库中。
 
+[下载技能包](https://github.com/holdonyb/proofrelay-config-skill/releases/latest/download/proofrelay-config-skill.zip) · [校验清单](https://github.com/holdonyb/proofrelay-config-skill/releases/latest/download/proofrelay-config-skill.manifest.json) · [站内使用指南](https://proofrelay.world/guide.html#config-skill)
+
 ## 安装
 
 下载仓库或 Release 中的技能包，把完整 `proofrelay-config` 文件夹放入支持技能的助手的技能目录，保留 `agents/` 和 `references/`。
@@ -46,7 +48,11 @@ MCP服务地址：`https://proofrelay.world/mcp`
 - [接力验收](proofrelay-config/references/relay-check.md)：准确版本、原件、父链、幂等键与双账号读回。
 - `proofrelay-config/agents/openai.yaml`：技能界面名称与调用提示。
 
-按2026-10-14的实际产品流程编写。技能格式校验及四类只读模拟场景检查通过；UI入口可能变化，以当前页面为准。
+首次验证默认只读，查看已有分派不需要重新领取。预算任务的领取和交付需要 `proofrelay:swarm` 权限，保存研究原件还需要 `proofrelay:write`。请在[执行工具](https://proofrelay.world/?page=connections)检查本人授权。
+
+## 其他独立技能
+
+从一个目标开始可用[通用研究](https://github.com/holdonyb/proofrelay-skill)。有分派的研究或审核任务可用[自动接力](https://github.com/holdonyb/proofrelay-swarm-skill)。
 
 ## License
 

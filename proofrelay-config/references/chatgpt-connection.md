@@ -1,36 +1,43 @@
 # 在用户自己的 ChatGPT 中连接
 
-本文件记录2026-10-14已实测的网页路径。使用当前页面的真实控件定位；按钮文字、顺序、账号和工作区支持条件可能变化。
+使用本人授权的连接。浏览器控件和客户端支持情况以实际页面为准。先到[执行工具](https://proofrelay.world/?page=connections)核对设置。
 
-## 创建或复用连接
+## 先查已有连接
 
-1. 在指定浏览器打开 https://chatgpt.com/plugins，确认用户自己的 ChatGPT 已登录。本站账号与 ChatGPT 账号是两套身份，不要求邮箱或用户名相同。
-2. 先看已有 ProofRelay 私有插件/连接。已有则检查或重新连接，不为重试重复创建。另一位用户的私有插件不能当作自己的已授权连接。
-3. 没有连接时，选择 Add → Add custom MCP server。名称 ProofRelay，服务地址为指定网站的 `/mcp`，Authentication=OAuth。描述可写「读取研究任务，保存原件和检查点，继续伙伴的研究」。
-4. 等待 Advanced OAuth settings 自动发现。默认实例的 issuer 是网站HTTPS根地址；Auth/Token/Registration分别为 `/oauth/authorize`、`/oauth/token`、`/oauth/register`；Resource必须为准确的 `/mcp` 地址。
-5. 默认实例支持 Dynamic Client Registration（DCR），目前不支持 CIMD；选择发现结果支持的方式。DCR不需要用户复制client secret或领取访问token。如果发现失败，核对完整URL、HTTPS和实际报错，不改成无认证模式绕过错误。
-6. Base scopes 填 `proofrelay:read`。Default scopes 对查看用途只选read，对需要认领/提交/释放的接力用途选read/write。按平台规则处理信任提示，创建私有插件并 Continue to ProofRelay；无需公开发布插件。
+确认使用用户指定浏览器中的本人 ChatGPT 与本站账号。已有插件先查本站「执行工具」中的「ChatGPT MCP 手动接入（高级）」或账号授权：
 
-## 本站授权与回跳
+- 只读需要 `proofrelay:read`。
+- 参与统一研究需要 `proofrelay:read proofrelay:write proofrelay:swarm`。
+- 明确需要创建项目、发布预算工作流时才加 `proofrelay:publish`；不为研究参与者默认申请。
 
-授权页应显示用户自己的本站身份。若身份不对，停在授权之前，回到正常账号登录流程。核对访问服务、实际回调和用途：实测ChatGPT回调是 `https://chatgpt.com/connector_platform_oauth_redirect`，当前页面发现到的准确地址优先，不能擅自放宽服务器回调限制。
+权限齐备则复用，不因新向导存在而重连。已连接、能读取与能写入是不同验证层级。项目邀请和角色独立于OAuth，scope不会让普通研究成员获得审核或维护权限。
 
-read允许读取已有权限内的任务与材料；write增加认领/释放、上传证据、检查点和候选提交。它不授予成员管理、审查通过、合并或账户管理。默认实例最长30天，可在本站撤销。
+## 统一任务推荐：显式公共客户端
 
-完成任务授权范围内且符合当前工具要求的确认后，点击允许并返回应用。只观察回跳的origin/path和最终连接结果，避免输出完整callback URL里的code、state或其他凭据。
+1. 在自己 ChatGPT 的私有 MCP 应用设置填写服务 `https://proofrelay.world/mcp`（用户指定其他实例时采用其地址），认证选 OAuth；复制该应用实际显示的完整 Redirect URL。
+2. 在已登录的本站打开「执行工具」中的「ChatGPT MCP 手动接入（高级）」。填写本人客户端名称、粘贴完整回调、选择最小用途。核对接收网站是 `chatgpt.com`，并确认回调来自本人的应用，才点击创建公共客户端。不使用他人发送的回调。
+3. 向导 POST 同源 `/oauth/register`，固定 `token_endpoint_auth_method=none`、`grant_types=[authorization_code,refresh_token]`、`response_types=[code]`，scope按所选用途。它不发行访问token，不返回或要求client secret。
+4. 把返回 Client ID、Scopes 和 MCP URL 填回同一个 ChatGPT 应用。注册方式选 **User-Defined OAuth Client**，客户端认证选 **none**；Client secret 如有则留空。PKCE S256由ChatGPT处理，不让用户编造验证参数。
+5. 从ChatGPT继续连接，核对本站授权页账号与用途，按已授权任务完成正常同意与回跳。不要直接构造带code/state的回调，不复制授权码、cookie或refresh token。
 
-默认实例授权请求有效10分钟，授权码有效2分钟。过期时从同一个插件重新发起连接，核对同一身份和范围；不要创建重复插件、索取refresh token或反复提交旧请求。对同一故障重复出现一次后，先检查实际错误再重试；持续无法连接时保留具体卡点，转为用户可执行的步骤。
+本站向导接受以下两种回调格式。`https://chatgpt.com/connector_platform_oauth_redirect` 或 `https://chatgpt.com/connector/oauth/{callback_id}`。这是格式说明，不能拿示例替代本人页面的准确地址。以本人应用管理页为准。无有效回调时停在此步并给出可执行说明。
 
-## 首次使用
+注册成功信息仅保留在当前页面。完成填入前保留页面，不因网络结果不明连续注册多个客户端。注册客户端不是本人授权；最终必须从ChatGPT发起并在本站确认。
 
-插件详情的 Try in chat 会开启选中该插件的新对话。也可以在新对话输入 `@ProofRelay` 后点选匹配项，再发送任务；仅在正文写出插件名未必实际选择工具。
+## DCR 与 invalid_scope
 
-首次提示示例：
+本站支持DCR，不支持CIMD。无显式scope的DCR默认read/write；旧grant和refresh不会自动增加swarm。已有客户端缺少 swarm 权限时可能收到 `Client was not registered with scope proofrelay:swarm`。
 
-> 请用ProofRelay读取我有权访问的任务；我指定的任务是【任务ID】。先读取任务和完整任务包，报告版本、最新检查点、是否缺件与当前认领，不执行写入。
+对旧无预算接力、只读等权限足够的已有DCR连接仍可复用。统一任务出现上述错误时，改用前述显式公共客户端，在本人应用配置新client后正常授权；无需改服务器默认范围、重置密码或撤销其他连接。不要重复同意旧client期待扩大注册范围。
 
-未指定任务时可先 `list_tasks` 供用户选择；没有任务时给出加入项目/请维护者发布任务的下一步，不把其他人的验收任务ID当作默认任务。不要读取无关私人会话来填补材料。
+## 授权与首次验证
 
-若ChatGPT缺少自定义MCP入口，准确说明当前观察结果。用户仍可通过本站下载任务包，在自己选定的会话中研究，并回站保存原件/检查点；也可使用其已有、支持OAuth的MCP客户端。不声称这些替代方式已在该账号验收。
+本站授权页应是本人身份，并显示准确服务、回调与所需范围。发现身份错误先正常登录本人账号。授权请求有效10分钟；过期从同一应用重新发起，避免重复安装。同一故障重现一次后检查具体错误，不盲重试。
 
-浏览器导航偶有超时但页面实际已加载，先观察当前状态。工具页快照没有变化而回复仍可能已生成时，使用环境支持的完整页面状态重新观察。按工具规则保留用户需要的结果页，关闭不再使用的代理临时页。
+在 ChatGPT 中选择已连接的 ProofRelay 应用，可先发以下只读请求。
+
+> 请用ProofRelay读取我指定的统一任务【work任务ID】和完整任务包，核对当前账号、工作/研究版本、材料与认领状态，先不写入。
+
+可先 `get_project_coordination` 查看阶段、当前资格和阻碍，再 `list_work_tasks` / `get_work_bundle`，读取关联研究的 `get_task_bundle`。协调摘要不是完整研究原件，不据其提示绕过服务器权限或数学审查。无指定任务时只列本人可见任务，不使用示例或他人的历史ID。写入接力验收按 [relay-check.md](relay-check.md)，只在已授权的测试对象中进行。
+
+ChatGPT没有自定义MCP入口时，不购买套餐、不创建替代账号；提供用户可执行的路径，或在本人选定会话离线阅读下载的任务材料。不得把未实测的替代客户端称为已接入。本地演示身份不支持OAuth，应在正式网站登录。
